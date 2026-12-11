@@ -1,29 +1,14 @@
 frappe.query_reports["Unallocated Employees"] = {
 	filters: [
 		{
-			fieldname: "date",
-			label: __("Date"),
-			fieldtype: "Date",
-			reqd: 1,
-			default: frappe.datetime.get_today(),
+			fieldname: "employee_id",
+			label: __("Employee ID"),
+			fieldtype: "Data",
 		},
 		{
-			fieldname: "shift",
-			label: __("Shift"),
-			fieldtype: "Link",
-			options: "Shift",
-		},
-		{
-			fieldname: "contractor",
-			label: __("Contractor"),
-			fieldtype: "Link",
-			options: "Contractor",
-		},
-		{
-			fieldname: "skill",
-			label: __("Skill"),
-			fieldtype: "Link",
-			options: "Skill",
+			fieldname: "employee_name",
+			label: __("Employee Name"),
+			fieldtype: "Data",
 		},
 		{
 			fieldname: "designation",
@@ -32,9 +17,11 @@ frappe.query_reports["Unallocated Employees"] = {
 			options: "Workforce Designation",
 		},
 		{
-			fieldname: "certified",
-			label: __("Certified"),
-			fieldtype: "Check",
+			fieldname: "date",
+			label: __("Date"),
+			fieldtype: "Date",
+			reqd: 1,
+			default: frappe.datetime.get_today(),
 		},
 	],
 };

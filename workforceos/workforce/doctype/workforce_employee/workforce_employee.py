@@ -7,9 +7,10 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.model.naming import make_autoname
-from frappe.utils import cstr, validate_email_address
+from frappe.utils import cint, cstr, validate_email_address
 
 from workforceos.services.competency_service import CompetencyService
+from workforceos.workforce.doctype.production_line.production_line import line_sort_number
 
 EMPLOYEE_STATUSES = ("Active", "Inactive", "Suspended")
 ALLOCATION_BLOCKED_STATUSES = ("Inactive", "Suspended")
@@ -32,6 +33,9 @@ MATRIX_HR_FIELDS = (
 WORKFORCEOS_MANAGED_FIELDS = (
 	"employee_code",
 	"competencies",
+	"dedicated_line",
+	"dedicated_workstation",
+	"line_workstation_priority",
 	"default_line",
 	"default_shift",
 	"contractor",
@@ -61,6 +65,9 @@ class WorkforceEmployee(Document):
 		self.validate_contact()
 		self.validate_competencies()
 		self.sort_competencies()
+		self.validate_dedicated_assignment()
+		self.validate_line_workstation_priority()
+		self.sort_line_workstation_priority()
 
 	def ensure_employee_code(self) -> None:
 		"""Generate a unique WorkforceOS employee code when one is not set."""
@@ -174,6 +181,101 @@ class WorkforceEmployee(Document):
 	def sort_competencies(self) -> None:
 		"""Sort competency rows by ascending priority."""
 		self.competencies.sort(key=lambda row: (row.priority or 9999, row.designation or "", row.skill or ""))
+
+	def validate_dedicated_assignment(self) -> None:
+		"""Keep the dedicated workstation on the dedicated production line."""
+		if not self.dedicated_workstation:
+			return
+
+		if not self.dedicated_line:
+			frappe.throw(_("Dedicated Line is required when Dedicated Workstation is set"))
+
+		workstation_line = frappe.db.get_value("Workstation", self.dedicated_workstation, "production_line")
+		if workstation_line != self.dedicated_line:
+			frappe.throw(
+				_("Dedicated Workstation {0} does not belong to Dedicated Line {1}").format(
+					self.dedicated_workstation,
+					self.dedicated_line,
+				)
+			)
+
+	def validate_line_workstation_priority(self) -> None:
+		"""Validate trained line and workstation rows."""
+		if not self.line_workstation_priority:
+			return
+
+		workstation_names = [row.workstation for row in self.line_workstation_priority if row.workstation]
+		workstation_lines = {}
+		if workstation_names:
+			workstation_lines = {
+				row.name: row.production_line
+				for row in frappe.get_all(
+					"Workstation",
+					filters={"name": ["in", workstation_names]},
+					fields=["name", "production_line"],
+				)
+			}
+
+		seen_pairs: set[tuple[str, str]] = set()
+		seen_orders: set[tuple[str, int]] = set()
+
+		for row in self.line_workstation_priority:
+			if not row.production_line or not row.workstation:
+				frappe.throw(_("Each line workstation row must have a Production Line and Workstation"))
+
+			preference_order = cint(row.preference_order)
+			if preference_order < 1:
+				frappe.throw(_("Preference Order must be 1 or greater. A lower number means higher priority."))
+
+			pair = (row.production_line, row.workstation)
+			if pair in seen_pairs:
+				frappe.throw(
+					_("Duplicate line and workstation found for Production Line {0} and Workstation {1}").format(
+						row.production_line,
+						row.workstation,
+					)
+				)
+			seen_pairs.add(pair)
+
+			order_key = (row.production_line, preference_order)
+			if order_key in seen_orders:
+				frappe.throw(
+					_("Preference Order {0} is already used on Production Line {1}").format(
+						preference_order,
+						row.production_line,
+					)
+				)
+			seen_orders.add(order_key)
+
+			if workstation_lines.get(row.workstation) != row.production_line:
+				frappe.throw(
+					_("Workstation {0} does not belong to Production Line {1}").format(
+						row.workstation,
+						row.production_line,
+					)
+				)
+
+	def sort_line_workstation_priority(self) -> None:
+		"""Sort trained workstations by line number, then by preference order."""
+		line_names = list({row.production_line for row in self.line_workstation_priority if row.production_line})
+		line_numbers = {}
+		if line_names:
+			line_numbers = {
+				row.name: row.line_number if row.line_number is not None else line_sort_number(row.name)
+				for row in frappe.get_all(
+					"Production Line",
+					filters={"name": ["in", line_names]},
+					fields=["name", "line_number"],
+				)
+			}
+
+		self.line_workstation_priority.sort(
+			key=lambda row: (
+				line_numbers.get(row.production_line, line_sort_number(row.production_line)),
+				cint(row.preference_order) or 9999,
+				row.workstation or "",
+			)
+		)
 
 	def is_allocation_eligible(self) -> bool:
 		"""Return whether this employee can be considered for future allocation."""

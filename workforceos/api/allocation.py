@@ -8,12 +8,12 @@ from workforceos.services.allocation_engine import AllocationEngine
 
 
 @frappe.whitelist()
-def allocate(date: str, shift: str) -> dict:
-	"""Run workforce allocation for a date and shift.
+def allocate(date: str, shift: str | None = None) -> dict:
+	"""Run workforce allocation for a date.
 
 	Args:
 		date: Allocation date.
-		shift: Shift name.
+		shift: Unused. Kept so older callers do not break.
 
 	Returns:
 		The Allocation Run document as a dictionary.

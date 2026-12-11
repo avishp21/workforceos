@@ -26,6 +26,11 @@ website_redirects = [
 	{"source": "/app/home", "target": "/app/workforceos", "redirect_http_status": 302},
 ]
 
+# Link search for Production Line. Text order puts Line 16 before Line 8.
+standard_queries = {
+	"Production Line": "workforceos.workforce.doctype.production_line.production_line.production_line_query",
+}
+
 # Includes in <head>
 # ------------------
 
@@ -92,6 +97,7 @@ website_redirects = [
 
 # before_install = "workforceos.install.before_install"
 after_install = "workforceos.install.after_install"
+after_migrate = "workforceos.install.after_migrate"
 
 # Uninstallation
 # ------------

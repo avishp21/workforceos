@@ -7,12 +7,41 @@ frappe.ui.form.on("Workforce Employee", {
 		if (field && field.$input) {
 			field.$input.prop("disabled", true);
 		}
+
+		frm.set_query("dedicated_workstation", () => {
+			if (!frm.doc.dedicated_line) {
+				return { filters: { name: ["=", ""] } };
+			}
+			return { filters: { production_line: frm.doc.dedicated_line } };
+		});
+
+		frm.set_query("workstation", "line_workstation_priority", (doc, cdt, cdn) => {
+			const row = locals[cdt][cdn];
+			if (!row.production_line) {
+				return { filters: { name: ["=", ""] } };
+			}
+			return { filters: { production_line: row.production_line } };
+		});
 	},
 	first_name(frm) {
 		set_employee_name(frm);
 	},
 	last_name(frm) {
 		set_employee_name(frm);
+	},
+	dedicated_line(frm) {
+		if (frm.doc.dedicated_workstation) {
+			frm.set_value("dedicated_workstation", "");
+		}
+	},
+});
+
+frappe.ui.form.on("Employee Line Workstation Priority", {
+	production_line(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		if (row.workstation) {
+			frappe.model.set_value(cdt, cdn, "workstation", "");
+		}
 	},
 });
 

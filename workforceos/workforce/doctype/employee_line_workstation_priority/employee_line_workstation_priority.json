@@ -1,0 +1,52 @@
+{
+ "actions": [],
+ "creation": "2026-12-11 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "production_line",
+  "workstation",
+  "preference_order"
+ ],
+ "fields": [
+  {
+   "fieldname": "production_line",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Production Line",
+   "options": "Production Line",
+   "reqd": 1
+  },
+  {
+   "fieldname": "workstation",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Workstation",
+   "link_filters": "[[\"Workstation\",\"production_line\",\"=\",\"eval:doc.production_line\"]]",
+   "options": "Workstation",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "description": "Lower number means higher priority. Must be unique for this production line.",
+   "fieldname": "preference_order",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Preference Order",
+   "non_negative": 1,
+   "reqd": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-11 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Workforce",
+ "name": "Employee Line Workstation Priority",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

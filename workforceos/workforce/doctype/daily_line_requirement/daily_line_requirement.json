@@ -5,26 +5,33 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "workstation",
   "designation",
   "skill",
   "required_manpower"
  ],
  "fields": [
   {
-   "fieldname": "designation",
+   "description": "Allocation only considers this workstation. Required Manpower is its capacity for the date.",
+   "fieldname": "workstation",
    "fieldtype": "Link",
    "in_list_view": 1,
+   "label": "Workstation",
+   "options": "Workstation"
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "hidden": 1,
    "label": "Designation",
-   "options": "Workforce Designation",
-   "reqd": 1
+   "options": "Workforce Designation"
   },
   {
    "fieldname": "skill",
    "fieldtype": "Link",
-   "in_list_view": 1,
+   "hidden": 1,
    "label": "Skill",
-   "options": "Skill",
-   "reqd": 1
+   "options": "Skill"
   },
   {
    "fieldname": "required_manpower",

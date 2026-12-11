@@ -27,16 +27,6 @@ workforceos.AllocationConsole = class AllocationConsole {
 					default: frappe.datetime.get_today(),
 				},
 				{
-					fieldtype: "Column Break",
-				},
-				{
-					label: __("Shift"),
-					fieldname: "shift",
-					fieldtype: "Link",
-					options: "Shift",
-					reqd: 1,
-				},
-				{
 					fieldtype: "Section Break",
 				},
 				{
@@ -65,7 +55,6 @@ workforceos.AllocationConsole = class AllocationConsole {
 			method: "workforceos.api.allocation.allocate",
 			args: {
 				date: values.allocation_date,
-				shift: values.shift,
 			},
 			freeze: true,
 			freeze_message: __("Running allocation..."),
@@ -91,7 +80,7 @@ workforceos.AllocationConsole = class AllocationConsole {
 	clear_results() {
 		this.form.get_field("results").$wrapper.html(`
 			<div class="text-muted margin-top">
-				${__("Select a date and shift, then click Generate Allocation.")}
+				${__("Select a date, then click Generate Allocation.")}
 			</div>
 		`);
 	}
@@ -118,7 +107,6 @@ workforceos.AllocationConsole = class AllocationConsole {
 				<div class="allocation-summary-meta">
 					<div><span class="text-muted">${__("Run")}</span><strong>${frappe.utils.escape_html(summary.run || run.run_name || run.name || "")}</strong></div>
 					<div><span class="text-muted">${__("Date")}</span><strong>${frappe.utils.escape_html(formatted_date)}</strong></div>
-					<div><span class="text-muted">${__("Shift")}</span><strong>${frappe.utils.escape_html(summary.shift || run.shift || "")}</strong></div>
 				</div>
 				<hr class="allocation-summary-divider">
 				<div class="allocation-summary-totals">

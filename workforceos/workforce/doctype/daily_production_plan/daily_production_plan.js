@@ -2,6 +2,15 @@
 
 frappe.ui.form.on("Daily Production Plan", {
 	refresh(frm) {
+		frm.set_query("workstation", "production_requirements", (doc, cdt, cdn) => {
+			const row = locals[cdt][cdn];
+			return {
+				filters: {
+					production_line: row.production_line || "",
+				},
+			};
+		});
+
 		if (frm.is_new()) {
 			return;
 		}
@@ -65,6 +74,12 @@ function generate_daily_line_plans(frm) {
 
 	run_generation([]);
 }
+
+frappe.ui.form.on("Production Requirement", {
+	production_line(frm, cdt, cdn) {
+		frappe.model.set_value(cdt, cdn, "workstation", "");
+	},
+});
 
 function render_generated_line_plans(frm) {
 	frappe.call({

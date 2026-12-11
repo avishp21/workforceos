@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "production_line",
+  "workstation",
   "designation",
   "skill",
   "required_manpower",
@@ -21,20 +22,27 @@
    "reqd": 1
   },
   {
-   "fieldname": "designation",
+   "description": "Allocation only considers this workstation. Required Manpower is its capacity for the date.",
+   "fieldname": "workstation",
    "fieldtype": "Link",
    "in_list_view": 1,
+   "label": "Workstation",
+   "link_filters": "[[\"Workstation\",\"production_line\",\"=\",\"eval:doc.production_line\"]]",
+   "options": "Workstation"
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Link",
+   "hidden": 1,
    "label": "Designation",
-   "options": "Workforce Designation",
-   "reqd": 1
+   "options": "Workforce Designation"
   },
   {
    "fieldname": "skill",
    "fieldtype": "Link",
-   "in_list_view": 1,
+   "hidden": 1,
    "label": "Skill",
-   "options": "Skill",
-   "reqd": 1
+   "options": "Skill"
   },
   {
    "fieldname": "required_manpower",

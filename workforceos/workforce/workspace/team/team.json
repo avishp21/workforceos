@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"PqXY_bHiFb\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Employees</span>\",\"col\":12}},{\"id\":\"r8mINR0N4T\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}},{\"id\":\"K5Fk7miZRg\",\"type\":\"card\",\"data\":{\"card_name\":\"Masters\",\"col\":4}}]",
+ "content": "[{\"id\":\"PqXY_bHiFb\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Team</span>\",\"col\":12}},{\"id\":\"r8mINR0N4T\",\"type\":\"card\",\"data\":{\"card_name\":\"Tools\",\"col\":4}},{\"id\":\"K5Fk7miZRg\",\"type\":\"card\",\"data\":{\"card_name\":\"Masters\",\"col\":4}}]",
  "creation": "2026-11-25 15:21:36.915245",
  "custom_blocks": [],
  "docstatus": 0,
@@ -11,7 +11,7 @@
  "idx": 0,
  "indicator_color": "",
  "is_hidden": 0,
- "label": "Employees",
+ "label": "Team",
  "links": [
   {
    "hidden": 0,
@@ -92,10 +92,10 @@
    "type": "Link"
   }
  ],
- "modified": "2026-11-25 15:26:45.460656",
- "modified_by": "avish.puri21@gmail.com",
+ "modified": "2026-12-11 15:54:56.397311",
+ "modified_by": "Administrator",
  "module": "Workforce",
- "name": "Employees",
+ "name": "Team",
  "number_cards": [],
  "owner": "avish.puri21@gmail.com",
  "parent_page": "",
@@ -104,5 +104,5 @@
  "roles": [],
  "sequence_id": 3.0,
  "shortcuts": [],
- "title": "Employees"
+ "title": "Team"
 }

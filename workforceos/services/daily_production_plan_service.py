@@ -110,7 +110,6 @@ class DailyProductionPlanService:
 			"Daily Line Plan",
 			{
 				"date": plan.production_date,
-				"shift": plan.shift,
 				"line": production_line,
 			},
 			"name",
@@ -125,6 +124,7 @@ class DailyProductionPlanService:
 	) -> str:
 		requirements = [
 			{
+				"workstation": row.workstation,
 				"designation": row.designation,
 				"skill": row.skill,
 				"required_manpower": row.required_manpower,

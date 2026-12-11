@@ -40,11 +40,9 @@
   {
    "fieldname": "shift",
    "fieldtype": "Link",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
+   "hidden": 1,
    "label": "Shift",
-   "options": "Shift",
-   "reqd": 1
+   "options": "Shift"
   },
   {
    "fieldname": "column_break_plan",

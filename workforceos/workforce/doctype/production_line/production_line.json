@@ -10,6 +10,7 @@
  "field_order": [
   "line_name",
   "line_code",
+  "line_number",
   "is_active",
   "customers_section",
   "customers"
@@ -31,6 +32,16 @@
    "label": "Line Code",
    "reqd": 1,
    "unique": 1
+  },
+  {
+   "description": "Taken from the number in the line name. Line 8 sorts before Line 16.",
+   "fieldname": "line_number",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Line Number",
+   "non_negative": 1,
+   "read_only": 1
   },
   {
    "default": "1",
@@ -59,7 +70,7 @@
    "link_fieldname": "production_line"
   }
  ],
- "modified": "2026-07-14 00:00:00.000000",
+ "modified": "2026-12-11 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Workforce",
  "name": "Production Line",
@@ -83,8 +94,8 @@
  "quick_entry": 1,
  "search_fields": "line_name, line_code",
  "show_name_in_global_search": 1,
- "sort_field": "modified",
- "sort_order": "DESC",
+ "sort_field": "line_number",
+ "sort_order": "ASC",
  "states": [],
  "title_field": "line_name",
  "track_changes": 1

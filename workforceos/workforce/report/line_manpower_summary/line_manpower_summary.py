@@ -164,7 +164,7 @@ def _get_allocated_manpower(allocation_date, shift: str | None) -> dict[str, int
 
 
 def _get_sorted_lines(lines: set[str]) -> list[str]:
-	"""Return production lines ordered alphabetically by line name."""
+	"""Return production lines ordered by line number, so Line 8 comes before Line 16."""
 	if not lines:
 		return []
 
@@ -173,7 +173,7 @@ def _get_sorted_lines(lines: set[str]) -> list[str]:
 		SELECT name, line_name
 		FROM `tabProduction Line`
 		WHERE name IN %(lines)s
-		ORDER BY line_name ASC, name ASC
+		ORDER BY line_number ASC, line_name ASC, name ASC
 		""",
 		{"lines": list(lines)},
 		as_dict=True,

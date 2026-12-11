@@ -18,23 +18,20 @@ class DailyLinePlan(Document):
 		self.validate_requirements()
 
 	def validate_duplicate_plan(self) -> None:
-		"""Prevent duplicate plans for the same date, shift, and line."""
-		if not (self.date and self.shift and self.line):
+		"""Prevent duplicate plans for the same date and line."""
+		if not (self.date and self.line):
 			return
 
 		if frappe.db.exists(
 			"Daily Line Plan",
 			{
 				"date": self.date,
-				"shift": self.shift,
 				"line": self.line,
 				"name": ["!=", self.name],
 			},
 		):
 			frappe.throw(
-				_("A Daily Line Plan already exists for Date {0}, Shift {1}, and Line {2}").format(
-					self.date, self.shift, self.line
-				)
+				_("A Daily Line Plan already exists for Date {0} and Line {1}").format(self.date, self.line)
 			)
 
 	def validate_status(self) -> None:
@@ -50,3 +47,13 @@ class DailyLinePlan(Document):
 		for row in self.requirements:
 			if not row.required_manpower or row.required_manpower <= 0:
 				frappe.throw(_("Required Manpower must be greater than zero for all requirement rows"))
+			if not row.workstation:
+				continue
+
+			workstation_line = frappe.db.get_value("Workstation", row.workstation, "production_line")
+			if workstation_line != self.line:
+				frappe.throw(
+					_("Workstation {0} does not belong to Production Line {1}").format(
+						row.workstation, self.line
+					)
+				)

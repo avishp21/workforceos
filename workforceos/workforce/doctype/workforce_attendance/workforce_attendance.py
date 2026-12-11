@@ -12,6 +12,34 @@ ATTENDANCE_STATUSES = ("Present", "Absent", "Late", "Half Day")
 class WorkforceAttendance(Document):
 	"""Attendance record for workforce employees available for allocation."""
 
+	def after_insert(self) -> None:
+		"""Allocate this employee from the attendance that was just created."""
+		self.allocate_employee()
+
+	def allocate_employee(self) -> None:
+		"""Run allocation for this attendance without blocking the check-in."""
+		from workforceos.services.allocation_service import AllocationService
+
+		try:
+			AllocationService().allocate_on_attendance(self.name)
+		except Exception:
+			frappe.log_error(title=_("Attendance allocation failed"), message=frappe.get_traceback())
+			return
+
+		# The placement save writes a separate copy. Keep this document, which
+		# the form receives, in step with that saved row.
+		allocated = frappe.db.get_value(
+			"Workforce Attendance",
+			self.name,
+			["is_allocated", "allocated_line", "modified"],
+			as_dict=True,
+		)
+		if not allocated:
+			return
+		self.is_allocated = allocated.is_allocated
+		self.allocated_line = allocated.allocated_line
+		self.modified = allocated.modified
+
 	def validate(self) -> None:
 		"""Validate attendance fields before save."""
 		self.normalize_shift_key()

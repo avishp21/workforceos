@@ -12,8 +12,12 @@ class TestWorkforceAttendance(FrappeTestCase):
 	def setUp(self):
 		self.department = self._ensure("Workforce Department", "department_name", "Test Department")
 		self.designation = self._ensure("Workforce Designation", "designation_name", "Test Operator")
+		self._delete_employee("ATT-1001")
 		self.employee = self._insert_employee("ATT-1001")
 		self.service = AttendanceService()
+
+	def tearDown(self):
+		self._delete_employee("ATT-1001")
 
 	def test_middleware_punch_creates_and_updates_same_row(self):
 		created = self.service.upsert_punch(
@@ -26,8 +30,17 @@ class TestWorkforceAttendance(FrappeTestCase):
 		self.assertEqual(created["action"], "created")
 
 		doc = frappe.get_doc("Workforce Attendance", created["name"])
+		if not frappe.db.exists("Production Line", "ATT-LINE"):
+			frappe.get_doc(
+				{
+					"doctype": "Production Line",
+					"line_code": "ATT-LINE",
+					"line_name": "Attendance Test Line",
+					"is_active": 1,
+				}
+			).insert()
 		doc.is_allocated = 1
-		doc.allocated_line = None
+		doc.allocated_line = "ATT-LINE"
 		doc.remarks = "Allocated locally"
 		doc.save()
 
@@ -152,6 +165,19 @@ class TestWorkforceAttendance(FrappeTestCase):
 					"shift_key": "ATT-1001-missing",
 				}
 			)
+
+	def _delete_employee(self, employee_id: str) -> None:
+		name = frappe.db.get_value("Workforce Employee", {"employee_id": employee_id}, "name")
+		if not name:
+			return
+		for doctype in (
+			"Employee Allocation Evaluation",
+			"Employee Assignment",
+			"Workforce Attendance",
+		):
+			for docname in frappe.get_all(doctype, filters={"employee": name}, pluck="name"):
+				frappe.delete_doc(doctype, docname, force=1, ignore_permissions=True)
+		frappe.delete_doc("Workforce Employee", name, force=1, ignore_permissions=True)
 
 	def _insert_employee(self, employee_id: str) -> str:
 		doc = frappe.get_doc(

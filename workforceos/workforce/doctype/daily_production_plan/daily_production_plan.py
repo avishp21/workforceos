@@ -30,3 +30,17 @@ class DailyProductionPlan(Document):
 				frappe.throw(
 					_("Required Manpower must be greater than zero for all requirement rows")
 				)
+			self.validate_workstation_on_line(row.workstation, row.production_line)
+
+	def validate_workstation_on_line(self, workstation: str | None, production_line: str) -> None:
+		"""Keep a requirement workstation on the selected production line."""
+		if not workstation:
+			return
+
+		workstation_line = frappe.db.get_value("Workstation", workstation, "production_line")
+		if workstation_line != production_line:
+			frappe.throw(
+				_("Workstation {0} does not belong to Production Line {1}").format(
+					workstation, production_line
+				)
+			)

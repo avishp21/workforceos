@@ -15,12 +15,12 @@ class AllocationEngine:
 	"""Facade for the workforce allocation engine."""
 
 	@staticmethod
-	def allocate(allocation_date: str | date, shift: str) -> Document:
-		"""Run workforce allocation for a date and shift.
+	def allocate(allocation_date: str | date, shift: str | None = None) -> Document:
+		"""Run workforce allocation for a date.
 
 		Args:
 			allocation_date: Business date for allocation.
-			shift: Shift identifier.
+			shift: Unused. Kept so older callers do not break.
 
 		Returns:
 			The Allocation Run document.

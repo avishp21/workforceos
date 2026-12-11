@@ -11,7 +11,6 @@ from frappe.utils import getdate, today
 
 from workforceos.services.competency_service import CompetencyService
 from workforceos.services.rule_engine import RuleEngine
-from workforceos.utils.report_helpers import append_competency_filters, primary_competency_join, competency_count_select
 
 
 def execute(filters: dict[str, Any] | None = None):
@@ -38,31 +37,11 @@ def get_columns() -> list[dict[str, Any]]:
 			"width": 180,
 		},
 		{
-			"label": _("Contractor"),
-			"fieldname": "contractor",
-			"fieldtype": "Link",
-			"options": "Contractor",
-			"width": 160,
-		},
-		{
-			"label": _("Primary Designation"),
-			"fieldname": "primary_designation",
+			"label": _("Designation"),
+			"fieldname": "designation",
 			"fieldtype": "Link",
 			"options": "Workforce Designation",
 			"width": 160,
-		},
-		{
-			"label": _("Primary Skill"),
-			"fieldname": "primary_skill",
-			"fieldtype": "Link",
-			"options": "Skill",
-			"width": 140,
-		},
-		{
-			"label": _("Total Competencies"),
-			"fieldname": "total_competencies",
-			"fieldtype": "Int",
-			"width": 120,
 		},
 		{
 			"label": _("Attendance Status"),
@@ -90,20 +69,17 @@ def get_data(filters: dict[str, Any]) -> list[dict[str, Any]]:
 	]
 	values: dict[str, Any] = {"report_date": report_date}
 
-	filter_map = {
-		"shift": ("wa.shift", "shift"),
-		"contractor": ("emp.contractor", "contractor"),
-	}
+	if filters.get("employee_id"):
+		conditions.append("emp.employee_id LIKE %(employee_id)s")
+		values["employee_id"] = f"%{filters['employee_id'].strip()}%"
 
-	for filter_key, (column, value_key) in filter_map.items():
-		if filters.get(filter_key):
-			conditions.append(f"{column} = %({value_key})s")
-			values[value_key] = filters[filter_key]
+	if filters.get("employee_name"):
+		conditions.append("emp.employee_name LIKE %(employee_name)s")
+		values["employee_name"] = f"%{filters['employee_name'].strip()}%"
 
-	append_competency_filters(conditions, filters)
-
-	if filters.get("certified") not in (None, ""):
-		values["certified"] = int(filters.get("certified"))
+	if filters.get("designation"):
+		conditions.append("emp.designation = %(designation)s")
+		values["designation"] = filters["designation"]
 
 	rows = frappe.db.sql(
 		f"""
@@ -111,16 +87,12 @@ def get_data(filters: dict[str, Any]) -> list[dict[str, Any]]:
 			emp.name AS employee,
 			emp.employee_id,
 			emp.employee_name,
-			emp.contractor,
-			primary_comp.designation AS primary_designation,
-			primary_comp.skill AS primary_skill,
-			{competency_count_select("emp")},
+			emp.designation,
 			wa.status AS attendance_status,
 			wa.shift,
 			wa.attendance_date
 		FROM `tabWorkforce Attendance` wa
 		INNER JOIN `tabWorkforce Employee` emp ON emp.name = wa.employee
-		{primary_competency_join("emp")}
 		LEFT JOIN `tabEmployee Assignment` ea
 			ON ea.employee = wa.employee
 			AND ea.assignment_date = wa.attendance_date
@@ -128,29 +100,27 @@ def get_data(filters: dict[str, Any]) -> list[dict[str, Any]]:
 			AND ea.docstatus < 2
 			AND ea.assignment_status != 'Cancelled'
 		WHERE {" AND ".join(conditions)}
-		ORDER BY emp.contractor ASC, emp.employee_name ASC
+		ORDER BY emp.employee_name ASC
 		""",
 		values,
 		as_dict=True,
 	)
 
-	context = _build_reason_context(report_date, filters.get("shift"))
+	context = _build_reason_context(report_date)
 	competency_map = CompetencyService.load_competencies_for_employees([row.employee for row in rows])
 	for row in rows:
-		competencies = competency_map.get(row.employee, [])
-		row["competencies"] = competencies
-		row["reason"] = _get_unallocated_reason(row, context, competencies)
+		row["reason"] = _get_unallocated_reason(
+			row,
+			context,
+			competency_map.get(row.employee, []),
+		)
 
 	return rows
 
 
-def _build_reason_context(report_date, shift: str | None) -> dict[str, Any]:
+def _build_reason_context(report_date) -> dict[str, Any]:
 	"""Prepare shared context for reason evaluation."""
-	plan_filters: dict[str, Any] = {"date": report_date}
-	if shift:
-		plan_filters["shift"] = shift
-
-	plan_names = frappe.get_all("Daily Line Plan", filters=plan_filters, pluck="name")
+	plan_names = frappe.get_all("Daily Line Plan", filters={"date": report_date}, pluck="name")
 	plans = [frappe.get_doc("Daily Line Plan", name) for name in plan_names]
 
 	rule_engine = RuleEngine()
@@ -158,28 +128,23 @@ def _build_reason_context(report_date, shift: str | None) -> dict[str, Any]:
 
 	return {
 		"plans": plans,
-		"shift": shift,
 		"report_date": report_date,
 		"eligibility_rules": [rule for rule in rules if rule.rule_category == "Eligibility"],
 		"validation_rules": [rule for rule in rules if rule.rule_category == "Validation"],
 		"rule_engine": rule_engine,
-		"assigned_employees": _get_assigned_employees(report_date, shift),
+		"assigned_employees": _get_assigned_employees(report_date),
 	}
 
 
-def _get_assigned_employees(report_date, shift: str | None) -> set[str]:
-	"""Return employees already assigned for the date and shift."""
-	assignment_filters: dict[str, Any] = {
-		"assignment_date": report_date,
-		"assignment_status": ["!=", "Cancelled"],
-	}
-	if shift:
-		assignment_filters["shift"] = shift
-
+def _get_assigned_employees(report_date) -> set[str]:
+	"""Return employees already assigned for the date."""
 	return set(
 		frappe.get_all(
 			"Employee Assignment",
-			filters=assignment_filters,
+			filters={
+				"assignment_date": report_date,
+				"assignment_status": ["!=", "Cancelled"],
+			},
 			pluck="employee",
 		)
 	)
@@ -195,7 +160,7 @@ def _get_unallocated_reason(
 	if log_reason:
 		return log_reason
 
-	evaluated_reason = _get_reason_from_rule_evaluation(row, context)
+	evaluated_reason = _get_reason_from_rule_evaluation(row, context, competencies)
 	if evaluated_reason:
 		return evaluated_reason
 
@@ -204,13 +169,9 @@ def _get_unallocated_reason(
 
 def _get_reason_from_decision_logs(row: dict[str, Any], context: dict[str, Any]) -> str | None:
 	"""Read the most relevant reason from employee allocation evaluations."""
-	run_filters: dict[str, Any] = {"allocation_date": context["report_date"]}
-	if context.get("shift"):
-		run_filters["shift"] = context["shift"]
-
 	run_names = frappe.get_all(
 		"Allocation Run",
-		filters=run_filters,
+		filters={"allocation_date": context["report_date"]},
 		pluck="name",
 		order_by="creation desc",
 	)
@@ -245,13 +206,9 @@ def _get_reason_from_decision_logs(row: dict[str, Any], context: dict[str, Any])
 
 def _get_reason_from_legacy_decision_logs(row: dict[str, Any], context: dict[str, Any]) -> str | None:
 	"""Fallback for allocation runs that still used Allocation Decision Log."""
-	run_filters: dict[str, Any] = {"allocation_date": context["report_date"]}
-	if context.get("shift"):
-		run_filters["shift"] = context["shift"]
-
 	run_names = frappe.get_all(
 		"Allocation Run",
-		filters=run_filters,
+		filters={"allocation_date": context["report_date"]},
 		pluck="name",
 		order_by="creation desc",
 	)
@@ -289,7 +246,11 @@ def _get_reason_from_legacy_decision_logs(row: dict[str, Any], context: dict[str
 	return None
 
 
-def _get_reason_from_rule_evaluation(row: dict[str, Any], context: dict[str, Any]) -> str | None:
+def _get_reason_from_rule_evaluation(
+	row: dict[str, Any],
+	context: dict[str, Any],
+	competencies: list[dict[str, Any]],
+) -> str | None:
 	"""Evaluate allocation rules to infer an unallocated reason."""
 	employee = {
 		"name": row["employee"],
@@ -320,7 +281,7 @@ def _get_reason_from_rule_evaluation(row: dict[str, Any], context: dict[str, Any
 				"attendance": attendance,
 				"requirement": requirement,
 				"production_line": plan.line,
-				"shift": context.get("shift") or row["shift"],
+				"shift": row["shift"],
 				"allocation_date": context["report_date"],
 				"assigned_employees": assigned_employees,
 			}

@@ -599,44 +599,29 @@ def _create_daily_line_plans(
 	created = 0
 	statuses = ["Draft", "Planned", "Planned", "Completed"]
 
+	del shifts, designations, skills
 	for day_offset in range(0, 3):
 		plan_date = add_days(today(), day_offset)
 		for line in lines:
-			for shift in shifts:
-				if frappe.db.exists(
-					"Daily Line Plan",
-					{"date": plan_date, "shift": shift, "line": line},
-				):
-					continue
+			if frappe.db.exists("Daily Line Plan", {"date": plan_date, "line": line}):
+				continue
 
-				requirements = []
-				pair_count = random.randint(2, min(4, len(designations)))
-				selected_designations = random.sample(designations, k=pair_count)
-				selected_pairs = [
-					(designation, random.choice(skills)) for designation in selected_designations
-				]
-				for designation, skill in selected_pairs:
-					requirements.append(
-						{
-							"designation": designation,
-							"skill": skill,
-							"required_manpower": random.randint(2, 8),
-						}
-					)
-
-				doc = frappe.get_doc(
-					{
-						"doctype": "Daily Line Plan",
-						"date": plan_date,
-						"shift": shift,
-						"line": line,
-						"status": random.choice(statuses),
-						"requirements": requirements,
-						"remarks": f"{DEMO_PREFIX} demo daily line plan",
-					}
-				)
-				doc.insert(ignore_permissions=True)
-				created += 1
+			requirements = [
+				{"required_manpower": random.randint(2, 8)}
+				for _ in range(random.randint(2, 4))
+			]
+			doc = frappe.get_doc(
+				{
+					"doctype": "Daily Line Plan",
+					"date": plan_date,
+					"line": line,
+					"status": random.choice(statuses),
+					"requirements": requirements,
+					"remarks": f"{DEMO_PREFIX} demo daily line plan",
+				}
+			)
+			doc.insert(ignore_permissions=True)
+			created += 1
 
 	return created
 

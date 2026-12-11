@@ -3,12 +3,25 @@
 
 from __future__ import annotations
 
+import re
+from typing import Any
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, cstr
 
 MAX_GENERATED_WORKSTATIONS = 50
+UNNUMBERED_LINE_SORT = 999999
+_LINE_NUMBER_PATTERN = re.compile(r"\d+")
+
+
+def line_sort_number(value: str | None) -> int:
+	"""Return the last number in a line label so Line 8 sorts before Line 16."""
+	numbers = _LINE_NUMBER_PATTERN.findall(cstr(value))
+	if not numbers:
+		return UNNUMBERED_LINE_SORT
+	return int(numbers[-1])
 
 
 class ProductionLine(Document):
@@ -17,7 +30,12 @@ class ProductionLine(Document):
 	def validate(self) -> None:
 		"""Validate production line fields before save."""
 		self.validate_line_code()
+		self.set_line_number()
 		self.validate_customers()
+
+	def set_line_number(self) -> None:
+		"""Store the numeric part of the line name for sorting and search."""
+		self.line_number = line_sort_number(self.line_name or self.line_code)
 
 	def validate_line_code(self) -> None:
 		"""Normalize and validate line code."""
@@ -99,3 +117,35 @@ def generate_workstations(production_line: str, from_number: int | str, to_numbe
 			len(created), len(skipped)
 		),
 	}
+
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def production_line_query(
+	doctype: str,
+	txt: str,
+	searchfield: str,
+	start: int,
+	page_len: int,
+	filters: dict[str, Any] | list | None,
+) -> list:
+	"""Search production lines in numeric order: Line 8 before Line 16."""
+	del doctype, searchfield
+	or_filters = None
+	if txt:
+		or_filters = [
+			["name", "like", f"%{txt}%"],
+			["line_name", "like", f"%{txt}%"],
+			["line_code", "like", f"%{txt}%"],
+		]
+
+	return frappe.get_list(
+		"Production Line",
+		filters=filters or {},
+		or_filters=or_filters,
+		fields=["name", "line_name"],
+		limit_start=start,
+		limit_page_length=page_len,
+		order_by="line_number asc, line_name asc",
+		as_list=True,
+	)

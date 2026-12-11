@@ -21,6 +21,7 @@ class EmployeeAssignment(Document):
 		"""Validate assignment fields before save."""
 		self.set_assignment_defaults()
 		self.validate_duplicate_assignment()
+		self.validate_workstation()
 		self.validate_assignment_status()
 		self.validate_assignment_type()
 
@@ -39,23 +40,39 @@ class EmployeeAssignment(Document):
 			self.assigned_on = now()
 
 	def validate_duplicate_assignment(self) -> None:
-		"""Prevent duplicate assignments for the same date, shift, and employee."""
-		if not (self.assignment_date and self.shift and self.employee):
+		"""Prevent a second active assignment for the same date and employee."""
+		if not (self.assignment_date and self.employee):
+			return
+
+		if self.assignment_status not in ("Assigned", "Reassigned"):
 			return
 
 		if frappe.db.exists(
 			"Employee Assignment",
 			{
 				"assignment_date": self.assignment_date,
-				"shift": self.shift,
 				"employee": self.employee,
+				"assignment_status": ["in", ["Assigned", "Reassigned"]],
 				"name": ["!=", self.name],
 			},
 		):
 			frappe.throw(
-				_(
-					"An assignment already exists for Employee {0} on {1} for Shift {2}"
-				).format(self.employee, self.assignment_date, self.shift)
+				_("An active assignment already exists for Employee {0} on {1}").format(
+					self.employee, self.assignment_date
+				)
+			)
+
+	def validate_workstation(self) -> None:
+		"""Keep the assigned workstation on the assigned production line."""
+		if not self.workstation:
+			return
+
+		workstation_line = frappe.db.get_value("Workstation", self.workstation, "production_line")
+		if workstation_line != self.production_line:
+			frappe.throw(
+				_("Workstation {0} does not belong to Production Line {1}").format(
+					self.workstation, self.production_line
+				)
 			)
 
 	def validate_assignment_status(self) -> None:

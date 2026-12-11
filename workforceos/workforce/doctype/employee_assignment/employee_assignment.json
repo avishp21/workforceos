@@ -62,11 +62,9 @@
   {
    "fieldname": "shift",
    "fieldtype": "Link",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
+   "hidden": 1,
    "label": "Shift",
-   "options": "Shift",
-   "reqd": 1
+   "options": "Shift"
   },
   {
    "fieldname": "allocation_run",
@@ -106,10 +104,12 @@
   },
   {
    "fieldname": "workstation",
-   "fieldtype": "Data",
-   "hidden": 1,
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
    "label": "Workstation",
-   "read_only": 1
+   "link_filters": "[[\"Workstation\",\"production_line\",\"=\",\"eval:doc.production_line\"]]",
+   "options": "Workstation"
   },
   {
    "fieldname": "matched_competency_section",
@@ -244,7 +244,7 @@
    "write": 1
   }
  ],
- "search_fields": "employee, assignment_date, shift, allocation_run, production_line, assignment_status",
+ "search_fields": "employee, assignment_date, shift, allocation_run, production_line, workstation, assignment_status",
  "show_name_in_global_search": 1,
  "sort_field": "modified",
  "sort_order": "DESC",

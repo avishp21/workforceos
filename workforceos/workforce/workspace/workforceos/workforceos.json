@@ -1,8 +1,13 @@
 {
  "charts": [],
- "content": "[{\"id\":\"wos_hdr_shortcuts\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Your Shortcuts</b></span>\",\"col\":12}},{\"id\":\"wos_sc_console\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Allocation Console\",\"col\":3}},{\"id\":\"wos_sc_demo\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Generate Demo Data\",\"col\":3}},{\"id\":\"wos_sc_assignment\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Employee Assignment\",\"col\":3}},{\"id\":\"wos_sc_attendance\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Workforce Attendance\",\"col\":3}},{\"id\":\"wos_sc_daily_line_plan\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Daily Line Plan\",\"col\":3}},{\"id\":\"wos_sc_employee\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Workforce Employee\",\"col\":3}},{\"id\":\"wos_sc_contractor\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Contractor\",\"col\":3}},{\"id\":\"wos_sc_production_line\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Production Line\",\"col\":3}},{\"id\":\"wos_sc_shift\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Shift\",\"col\":3}},{\"id\":\"wos_spacer_1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"wos_card_attendance\",\"type\":\"card\",\"data\":{\"card_name\":\"Attendance\",\"col\":4}},{\"id\":\"wos_card_allocation\",\"type\":\"card\",\"data\":{\"card_name\":\"Allocation\",\"col\":4}},{\"id\":\"wos_card_reports\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}},{\"id\":\"wos_card_logs\",\"type\":\"card\",\"data\":{\"card_name\":\"Logs\",\"col\":4}},{\"id\":\"wos_card_utilities\",\"type\":\"card\",\"data\":{\"card_name\":\"Utilities\",\"col\":4}}]",
+ "content": "[{\"id\": \"wos_staffing\", \"type\": \"custom_block\", \"data\": {\"custom_block_name\": \"Workforce Staffing\", \"col\": 12}}]",
  "creation": "2026-11-25 14:52:29.729507",
- "custom_blocks": [],
+ "custom_blocks": [
+  {
+   "custom_block_name": "Workforce Staffing",
+   "label": "Workforce Staffing"
+  }
+ ],
  "docstatus": 0,
  "doctype": "Workspace",
  "for_user": "",
@@ -12,198 +17,9 @@
  "indicator_color": "green",
  "is_hidden": 0,
  "label": "WorkforceOS",
- "links": [
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Attendance",
-   "link_count": 1,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Workforce Attendance",
-   "link_count": 0,
-   "link_to": "Workforce Attendance",
-   "link_type": "DocType",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Allocation",
-   "link_count": 4,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Employee Assignment",
-   "link_count": 0,
-   "link_to": "Employee Assignment",
-   "link_type": "DocType",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Allocation Rule",
-   "link_count": 0,
-   "link_to": "Allocation Rule",
-   "link_type": "DocType",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Allocation Run",
-   "link_count": 0,
-   "link_to": "Allocation Run",
-   "link_type": "DocType",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Current Allocations",
-   "link_count": 0,
-   "link_to": "current-allocations",
-   "link_type": "Page",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Reports",
-   "link_count": 4,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 1,
-   "label": "Unallocated Employees",
-   "link_count": 0,
-   "link_to": "Unallocated Employees",
-   "link_type": "Report",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 1,
-   "label": "Employee Allocation",
-   "link_count": 0,
-   "link_to": "Employee Allocation Report",
-   "link_type": "Report",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 1,
-   "label": "Line Manpower Summary",
-   "link_count": 0,
-   "link_to": "Line Manpower Summary",
-   "link_type": "Report",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 1,
-   "label": "Allocation Run Summary",
-   "link_count": 0,
-   "link_to": "Allocation Run Summary",
-   "link_type": "Report",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Logs",
-   "link_count": 2,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Employee Allocation Evaluation",
-   "link_count": 0,
-   "link_to": "Employee Allocation Evaluation",
-   "link_type": "DocType",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Allocation Decision Log",
-   "link_count": 0,
-   "link_to": "Allocation Decision Log",
-   "link_type": "DocType",
-   "onboard": 1,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Utilities",
-   "link_count": 2,
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Card Break"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Generate Demo Data",
-   "link_count": 0,
-   "link_to": "generate-demo-data",
-   "link_type": "Page",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "dependencies": "",
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Allocation Console",
-   "link_count": 0,
-   "link_to": "allocation-console",
-   "link_type": "Page",
-   "onboard": 1,
-   "type": "Link"
-  }
- ],
- "modified": "2026-11-25 15:26:11.299955",
- "modified_by": "avish.puri21@gmail.com",
+ "links": [],
+ "modified": "2026-12-11 16:01:07.194906",
+ "modified_by": "Administrator",
  "module": "Workforce",
  "name": "WorkforceOS",
  "number_cards": [],
@@ -214,76 +30,6 @@
  "restrict_to_domain": "",
  "roles": [],
  "sequence_id": 1.0,
- "shortcuts": [
-  {
-   "color": "Red",
-   "doc_view": "",
-   "label": "Allocation Console",
-   "link_to": "allocation-console",
-   "type": "Page"
-  },
-  {
-   "color": "Grey",
-   "doc_view": "",
-   "label": "Generate Demo Data",
-   "link_to": "generate-demo-data",
-   "type": "Page"
-  },
-  {
-   "color": "Cyan",
-   "doc_view": "List",
-   "label": "Employee Assignment",
-   "link_to": "Employee Assignment",
-   "stats_filter": "{\"assignment_status\":[\"=\",\"Assigned\"]}",
-   "type": "DocType"
-  },
-  {
-   "color": "Yellow",
-   "doc_view": "List",
-   "label": "Workforce Attendance",
-   "link_to": "Workforce Attendance",
-   "stats_filter": "{\"status\":[\"=\",\"Present\"]}",
-   "type": "DocType"
-  },
-  {
-   "color": "Red",
-   "doc_view": "List",
-   "label": "Daily Line Plan",
-   "link_to": "Daily Line Plan",
-   "stats_filter": "{\"status\":[\"=\",\"Draft\"]}",
-   "type": "DocType"
-  },
-  {
-   "color": "Purple",
-   "doc_view": "List",
-   "label": "Workforce Employee",
-   "link_to": "Workforce Employee",
-   "stats_filter": "{\"status\":[\"=\",\"Active\"]}",
-   "type": "DocType"
-  },
-  {
-   "color": "Blue",
-   "doc_view": "List",
-   "label": "Contractor",
-   "link_to": "Contractor",
-   "stats_filter": "{\"is_active\":[\"=\",1]}",
-   "type": "DocType"
-  },
-  {
-   "color": "Green",
-   "doc_view": "List",
-   "label": "Production Line",
-   "link_to": "Production Line",
-   "stats_filter": "{\"is_active\":[\"=\",1]}",
-   "type": "DocType"
-  },
-  {
-   "color": "Orange",
-   "doc_view": "List",
-   "label": "Shift",
-   "link_to": "Shift",
-   "type": "DocType"
-  }
- ],
+ "shortcuts": [],
  "title": "WorkforceOS"
 }
