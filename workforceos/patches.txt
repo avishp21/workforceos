@@ -18,3 +18,4 @@ workforceos.workforce.patches.set_default_workspace
 workforceos.workforce.patches.backfill_employee_master_fields
 workforceos.workforce.patches.backfill_production_line_numbers
 workforceos.workforce.patches.set_workforce_attendance_list_view
+workforceos.workforce.patches.set_item_master_list_view
