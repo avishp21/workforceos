@@ -11,7 +11,9 @@
   "customer_name",
   "is_active",
   "line_workstations_section",
-  "line_workstations"
+  "line_workstations",
+  "item_and_line_mapping_section",
+  "mapping_table"
  ],
  "fields": [
   {
@@ -43,10 +45,21 @@
    "fieldtype": "Table",
    "label": "Lines and Workstations",
    "options": "Customer Line Workstation"
+  },
+  {
+   "fieldname": "item_and_line_mapping_section",
+   "fieldtype": "Section Break",
+   "label": "Item and Line Mapping"
+  },
+  {
+   "fieldname": "mapping_table",
+   "fieldtype": "Table",
+   "label": "Mapping Table",
+   "options": "Customer Item Child"
   }
  ],
  "links": [],
- "modified": "2026-12-15 13:01:50.875359",
+ "modified": "2026-12-15 15:18:18.493032",
  "modified_by": "Administrator",
  "module": "Workforce",
  "name": "Customer",
