@@ -163,6 +163,7 @@
   {
    "fieldname": "competencies_section",
    "fieldtype": "Section Break",
+   "hidden": 1,
    "label": "Competency Matrix"
   },
   {
@@ -192,6 +193,7 @@
    "options": "Workstation"
   },
   {
+   "allow_bulk_edit": 1,
    "description": "Workstations this employee is trained to run. Preference Order is unique per line, and a lower number is chosen first.",
    "fieldname": "line_workstation_priority",
    "fieldtype": "Table",
@@ -244,7 +246,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-11 13:08:19.146669",
+ "modified": "2026-12-15 13:03:12.245376",
  "modified_by": "Administrator",
  "module": "Workforce",
  "name": "Workforce Employee",

@@ -11,6 +11,7 @@
   "naming_series",
   "basic_information_section",
   "employee",
+  "employee_name",
   "shift_key",
   "attendance_date",
   "shift",
@@ -51,16 +52,24 @@
    "reqd": 1
   },
   {
-   "description": "Middleware pairing key {UserID}-{IN IndexNo}. The same value is sent on IN and OUT so an overnight checkout updates the original check-in.",
-   "fieldname": "shift_key",
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "description": "Middleware pairing key {UserID}-{IN IndexNo}. The same value is sent on IN and OUT so an overnight checkout updates the original check-in.",
+   "fieldname": "shift_key",
+   "fieldtype": "Data",
    "label": "Shift Key",
    "set_only_once": 1,
    "unique": 1
   },
   {
+   "default": "Today",
    "fieldname": "attendance_date",
    "fieldtype": "Date",
    "in_list_view": 1,
@@ -71,8 +80,6 @@
   {
    "fieldname": "shift",
    "fieldtype": "Link",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
    "label": "Shift",
    "options": "Shift"
   },
@@ -105,7 +112,6 @@
   {
    "fieldname": "status",
    "fieldtype": "Select",
-   "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
    "options": "Present\nAbsent\nLate\nHalf Day",
@@ -120,14 +126,11 @@
    "default": "0",
    "fieldname": "is_allocated",
    "fieldtype": "Check",
-   "in_list_view": 1,
    "label": "Is Allocated"
   },
   {
    "fieldname": "allocated_line",
    "fieldtype": "Link",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
    "label": "Allocated Line",
    "options": "Production Line"
   },
@@ -143,7 +146,7 @@
   }
  ],
  "links": [],
- "modified": "2026-07-15 00:00:00.000000",
+ "modified": "2026-12-15 13:20:00.000000",
  "modified_by": "Administrator",
  "module": "Workforce",
  "name": "Workforce Attendance",
@@ -164,7 +167,7 @@
    "write": 1
   }
  ],
- "search_fields": "employee, shift_key, attendance_date, shift, status, allocated_line",
+ "search_fields": "employee, employee_name, shift_key, attendance_date, shift, status, allocated_line",
  "show_name_in_global_search": 1,
  "sort_field": "modified",
  "sort_order": "DESC",

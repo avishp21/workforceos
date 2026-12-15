@@ -2,10 +2,27 @@
 
 frappe.ui.form.on("Daily Production Plan", {
 	refresh(frm) {
+		frm.set_query("customer", "production_requirements", () => ({
+			filters: { is_active: 1 },
+		}));
+
+		frm.set_query("production_line", "production_requirements", (doc, cdt, cdn) => {
+			const row = locals[cdt][cdn];
+			if (!row.customer) {
+				return {};
+			}
+			return {
+				query: "workforceos.workforce.doctype.daily_production_plan.daily_production_plan.customer_production_line_query",
+				filters: { customer: row.customer },
+			};
+		});
+
 		frm.set_query("workstation", "production_requirements", (doc, cdt, cdn) => {
 			const row = locals[cdt][cdn];
 			return {
+				query: "workforceos.workforce.doctype.daily_production_plan.daily_production_plan.customer_workstation_query",
 				filters: {
+					customer: row.customer || "",
 					production_line: row.production_line || "",
 				},
 			};
@@ -76,6 +93,10 @@ function generate_daily_line_plans(frm) {
 }
 
 frappe.ui.form.on("Production Requirement", {
+	customer(frm, cdt, cdn) {
+		frappe.model.set_value(cdt, cdn, "production_line", "");
+		frappe.model.set_value(cdt, cdn, "workstation", "");
+	},
 	production_line(frm, cdt, cdn) {
 		frappe.model.set_value(cdt, cdn, "workstation", "");
 	},

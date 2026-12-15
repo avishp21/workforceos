@@ -125,6 +125,7 @@ class DailyProductionPlanService:
 		requirements = [
 			{
 				"workstation": row.workstation,
+				"customer": row.customer,
 				"designation": row.designation,
 				"skill": row.skill,
 				"required_manpower": row.required_manpower,
