@@ -52,6 +52,7 @@
    "label": "Item and Line Mapping"
   },
   {
+   "allow_bulk_edit": 1,
    "fieldname": "mapping_table",
    "fieldtype": "Table",
    "label": "Mapping Table",
@@ -59,7 +60,7 @@
   }
  ],
  "links": [],
- "modified": "2026-12-15 15:18:18.493032",
+ "modified": "2026-12-16 15:43:46.601000",
  "modified_by": "Administrator",
  "module": "Workforce",
  "name": "Customer",
