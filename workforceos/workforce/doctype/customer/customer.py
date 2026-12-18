@@ -44,13 +44,23 @@ class Customer(Document):
 				)
 			}
 
-		seen_pairs: set[tuple[str, str]] = set()
+		seen_pairs: set[tuple[str, str, str]] = set()
 		for row in rows:
 			if not row.production_line or not row.workstation:
 				frappe.throw(_("Each row must have a Production Line and Workstation"))
 
-			pair = (row.production_line, row.workstation)
+			self._fill_customer_part_number(row)
+			item_code = cstr(row.item_code).strip()
+			pair = (row.production_line, row.workstation, item_code)
 			if pair in seen_pairs:
+				if item_code:
+					frappe.throw(
+						_("Workstation {0} is already mapped for Item {1} on Production Line {2}").format(
+							row.workstation,
+							item_code,
+							row.production_line,
+						)
+					)
 				frappe.throw(
 					_("Workstation {0} is already mapped on Production Line {1}").format(
 						row.workstation,
@@ -66,6 +76,15 @@ class Customer(Document):
 						row.production_line,
 					)
 				)
+
+	def _fill_customer_part_number(self, row) -> None:
+		"""Copy the item's customer part number when the row does not already have one."""
+		if cstr(row.customer_part_number).strip() or not row.item_code:
+			return
+
+		row.customer_part_number = cstr(
+			frappe.db.get_value("Item Master", row.item_code, "customer_part_number")
+		).strip()
 
 	def sort_line_workstations(self) -> None:
 		"""Group mapped workstations by line number, then by workstation sequence."""
@@ -102,5 +121,6 @@ class Customer(Document):
 				line_numbers.get(row.production_line, line_sort_number(row.production_line)),
 				sequences.get(row.workstation, 1),
 				row.workstation or "",
+				cstr(row.item_code),
 			)
 		)

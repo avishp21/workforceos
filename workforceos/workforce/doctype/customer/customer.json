@@ -40,7 +40,7 @@
   },
   {
    "allow_bulk_edit": 1,
-   "description": "Lines and workstations this customer uses. The same workstation can also be mapped on another customer.",
+   "description": "Line, workstation, and item for this customer. The same workstation can also be mapped on another customer.",
    "fieldname": "line_workstations",
    "fieldtype": "Table",
    "label": "Lines and Workstations",
@@ -49,18 +49,20 @@
   {
    "fieldname": "item_and_line_mapping_section",
    "fieldtype": "Section Break",
+   "hidden": 1,
    "label": "Item and Line Mapping"
   },
   {
    "allow_bulk_edit": 1,
    "fieldname": "mapping_table",
    "fieldtype": "Table",
+   "hidden": 1,
    "label": "Mapping Table",
    "options": "Customer Item Child"
   }
  ],
  "links": [],
- "modified": "2026-12-16 15:43:46.601000",
+ "modified": "2026-12-18 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Workforce",
  "name": "Customer",

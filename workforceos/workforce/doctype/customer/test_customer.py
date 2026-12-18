@@ -62,6 +62,48 @@ class TestCustomer(FrappeTestCase):
 			[(line_seven, ws2)],
 		)
 
+	def test_same_workstation_can_map_two_items(self):
+		customer_name = self._ensure_customer("Volvo Items CWS")
+		line = self._ensure_line("Line 7 CWS", "CWS-L7")
+		workstation = self._ensure_workstation(line, "WS2", "Workstation 2", 2)
+		first_item = self._ensure_item("CWS-ITEM-1", "CP-1")
+		second_item = self._ensure_item("CWS-ITEM-2", "CP-2")
+
+		customer = frappe.get_doc("Customer", customer_name)
+		customer.set("line_workstations", [])
+		customer.append(
+			"line_workstations",
+			{
+				"production_line": line,
+				"workstation": workstation,
+				"item_code": first_item,
+				"manpower_required": 2,
+			},
+		)
+		customer.append(
+			"line_workstations",
+			{
+				"production_line": line,
+				"workstation": workstation,
+				"item_code": second_item,
+				"manpower_required": 3,
+			},
+		)
+		customer.save()
+
+		rows = {row.item_code: row for row in customer.line_workstations}
+		self.assertEqual(rows[first_item].customer_part_number, "CP-1")
+		self.assertEqual(rows[first_item].manpower_required, 2)
+		self.assertEqual(rows[second_item].customer_part_number, "CP-2")
+		self.assertEqual(rows[second_item].manpower_required, 3)
+
+		customer.append(
+			"line_workstations",
+			{"production_line": line, "workstation": workstation, "item_code": first_item},
+		)
+		with self.assertRaises(frappe.ValidationError):
+			customer.save()
+
 	def test_duplicate_line_workstation_is_rejected(self):
 		customer_name = self._ensure_customer("Volvo CWS")
 		line = self._ensure_line("Line 7 CWS", "CWS-L7")
@@ -107,6 +149,22 @@ class TestCustomer(FrappeTestCase):
 				}
 			).insert()
 		return line_code
+
+	def _ensure_item(self, item_code: str, customer_part_number: str) -> str:
+		existing = frappe.db.get_value("Item Master", {"item_code": item_code}, "name")
+		if existing:
+			return existing
+
+		doc = frappe.get_doc(
+			{
+				"doctype": "Item Master",
+				"item_code": item_code,
+				"item_name": item_code,
+				"customer_part_number": customer_part_number,
+			}
+		)
+		doc.insert()
+		return doc.name
 
 	def _ensure_workstation(
 		self,
